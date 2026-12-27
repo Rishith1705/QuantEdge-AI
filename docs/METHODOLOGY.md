@@ -4,13 +4,15 @@ QuantEdge scores NIFTYBEES once a day, after the close. Five factors each give a
 
 ## Why these five factors
 
-| Factor | Weight | Question it answers |
-|---|---|---|
-| Trend strength | 25% | Which way has the market been going? |
-| Momentum | 20% | Is the move gaining or losing speed? |
-| Volatility regime | 15% | Is this a normal market to hold shares in? |
-| Volume confirmation | 20% | Did heavier trading come on rising or falling days? |
-| Overnight shock absorption (OSA) | 20% | How do buyers respond to overnight surprises? |
+| Factor | Weight | Why we chose it | Added in development | Added in final test |
+|---|---|---|---|---|
+| Trend strength | 25% | Markets that have been rising often keep rising for a while, so we prefer to buy with the trend | +2.9 points | 0.0 |
+| Momentum | 20% | A trend can be old and tired. Momentum checks that the move still has speed | +3.5 | −1.3 |
+| Volatility regime | 15% | In wild markets, stops are hit more often and gaps are larger, so we hold back | +1.4 | +0.1 |
+| Volume confirmation | 20% | A move that many people traded is more believable than one on a quiet day | +1.5 | +0.3 |
+| Overnight shock absorption (OSA) | 20% | How buyers respond to a surprise open shows real demand | +2.5 | +1.3 |
+
+"Added" is the full system's return minus its return without that factor, in percentage points. All five helped in development. Only OSA added more than 0.3 points in the final test, which had just 15 trades.
 
 ## Formulas
 

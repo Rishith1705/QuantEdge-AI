@@ -9,7 +9,7 @@ from backtesting.metrics import contribution_by_outcome, monthly_returns, summar
 from dashboard.backtest import MEASURES, trades_view
 from backtesting.backtest_engine import trade_table
 from dashboard.common import (BAD, BLUE, Context, ablation, cache_key, chart, comparison, drawdown_chart, equity_chart,
-                              fragility, percent, style)
+                              fragility, glossary, style)
 from reports.report_generator import pretty
 from risk.drawdown import drawdown
 
@@ -70,6 +70,7 @@ def render(ctx: Context) -> None:
     st.dataframe(pretty(stats, MEASURES).T, width="stretch")
     st.caption("Ratios use a zero risk-free rate, and idle cash earns nothing. QuantEdge is mostly in cash, so compare it "
                "with “Hold, same exposure” as well as with full buy and hold.")
+    glossary()
     st.subheader("Monthly returns (%)")
     chart(_heatmap(monthly_returns(ctx.result.equity, ctx.capital)), "months")
     _trade_charts(ctx)

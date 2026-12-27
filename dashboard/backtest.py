@@ -9,7 +9,7 @@ import streamlit as st
 from backtesting.backtest_engine import run, trade_table
 from backtesting.metrics import summary
 from config import FACTOR_NAMES, Settings
-from dashboard.common import DEVELOPMENT, Context, chart, equity_chart, percent
+from dashboard.common import DEVELOPMENT, HINTS, Context, chart, equity_chart, glossary, percent
 from engine.strategy import redecide
 from reports.report_generator import compare, pretty
 
@@ -28,23 +28,29 @@ def trades_view(table: pd.DataFrame, key: str) -> None:
 
 def render(ctx: Context) -> None:
     st.title("Backtesting lab")
+    st.write("Change a rule, press **Run backtest**, and see what would have happened on past prices.")
     first, last = ctx.windows[DEVELOPMENT]
     st.info(f"Experiments stop at {last:%d %b %Y}. The final test stays closed here, because tuning on it "
             "would make its result meaningless.", icon=":material/lock:")
     base: Settings = ctx.settings
     with st.form("lab_form"):
-        a, b, c, d = st.columns(4)
+        a, b, c, d = st.columns([1.4, 1.2, 1, 1])
         dates = a.date_input("Date range", (first, last), min_value=first, max_value=last)
         capital = b.number_input("Starting capital (₹)", 50_000, 100_000_000, int(base.risk.capital), 50_000)
-        slippage = c.number_input("Slippage each side (%)", 0.0, 1.0, base.costs.slippage * 100, 0.01, format="%.2f")
-        brokerage = d.number_input("Brokerage each side (%)", 0.0, 1.0, base.costs.brokerage * 100, 0.01, format="%.2f")
-        weights = {name: cell.slider(label, 0, 100, round(base.strategy.weights[name] * 100), 5, format="%d%%")
-                   for cell, (name, label) in zip(st.columns(5), FACTOR_NAMES.items())}
-        a, b, c, d = st.columns(4)
-        buy_at = a.slider("Buy at or above", 5, 90, int(base.strategy.buy_at))
-        sell_at = b.slider("Sell at or below", -90, -5, int(base.strategy.sell_at))
-        stop = c.number_input("Stop-loss (ATR)", 0.5, 6.0, base.strategy.stop_atr, 0.5)
-        target = d.number_input("Take-profit (ATR)", 0.5, 10.0, base.strategy.target_atr, 0.5)
+        buy_at = c.slider("Buy at or above", 5, 90, int(base.strategy.buy_at), help=HINTS["score"])
+        sell_at = d.slider("Sell at or below", -90, -5, int(base.strategy.sell_at), help=HINTS["score"])
+        with st.expander("Advanced: factor weights, exits and costs"):
+            weights = {name: cell.slider(label, 0, 100, round(base.strategy.weights[name] * 100), 5, format="%d%%")
+                       for cell, (name, label) in zip(st.columns(5), FACTOR_NAMES.items())}
+            a, b, c, d = st.columns(4)
+            stop = a.number_input("Stop-loss distance", 0.5, 6.0, base.strategy.stop_atr, 0.5,
+                                  help=f"{HINTS['stop']} {HINTS['atr']}")
+            target = b.number_input("Take-profit distance", 0.5, 10.0, base.strategy.target_atr, 0.5,
+                                    help=f"{HINTS['target']} {HINTS['atr']}")
+            slippage = c.number_input("Slippage each side (%)", 0.0, 1.0, base.costs.slippage * 100, 0.01, format="%.2f",
+                                      help="How much worse the real price is than the one on screen.")
+            brokerage = d.number_input("Brokerage each side (%)", 0.0, 1.0, base.costs.brokerage * 100, 0.01,
+                                       format="%.2f", help="The broker's fee, capped at ₹20 an order.")
         go = st.form_submit_button("Run backtest", type="primary")
     if go:
         try:
@@ -74,14 +80,15 @@ def render(ctx: Context) -> None:
     results = compare(ctx.data.prices, settings, window, result)
     stats = pd.DataFrame({n: summary(r, settings.risk.capital) for n, r in results.items()}).T
     cells = st.columns(4)
-    cells[0].metric("Total return", percent(stats.total_return.iloc[0]))
-    cells[1].metric("Sharpe ratio", "–" if pd.isna(stats.sharpe.iloc[0]) else f"{stats.sharpe.iloc[0]:.2f}")
-    cells[2].metric("Largest drawdown", percent(stats.max_drawdown.iloc[0]))
-    cells[3].metric("Closed trades", int(stats.trades.iloc[0]))
+    cells[0].metric("Total return", percent(stats.total_return.iloc[0]), help=HINTS["return"])
+    cells[1].metric("Sharpe ratio", "–" if pd.isna(stats.sharpe.iloc[0]) else f"{stats.sharpe.iloc[0]:.2f}", help=HINTS["sharpe"])
+    cells[2].metric("Largest drawdown", percent(stats.max_drawdown.iloc[0]), help=HINTS["drawdown"])
+    cells[3].metric("Closed trades", int(stats.trades.iloc[0]), help=HINTS["trades"])
     st.subheader("Growth of ₹100")
     chart(equity_chart(results, settings.risk.capital), "lab_equity")
     st.subheader("Against the benchmarks")
     st.dataframe(pretty(stats, MEASURES).T, width="stretch")
+    glossary()
     st.subheader("Every trade")
     if not result.trades:
         st.info("These rules made no completed trades. Try lower thresholds or a longer date range.")

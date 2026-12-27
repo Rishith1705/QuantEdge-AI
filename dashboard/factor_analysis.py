@@ -4,9 +4,11 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import streamlit as st
 
-from config import FACTOR_NAMES
+from config import FACTOR_NAMES, FACTOR_REASONS
+from dashboard.company_search import choose, load_prices
 from dashboard.common import BLUE, GRID, SURFACE, Context, chart, contribution_chart, style
-from engine.signal_explainer import phrase, state
+from engine.signal_explainer import explain, phrase, state
+from engine.strategy import prepare
 from factors.overnight_shock import details
 
 ICONS = {"Bullish": "▲", "Neutral": "■", "Bearish": "▼"}
@@ -14,21 +16,39 @@ ICONS = {"Bullish": "▲", "Neutral": "■", "Bearish": "▼"}
 
 def render(ctx: Context) -> None:
     st.title("Five-factor analysis")
-    days = ctx.data.prices.index
-    picked = st.date_input("Day", value=days[-1], min_value=ctx.window[0], max_value=days[-1])
+    chosen = choose("factor_company", "NIFTYBEES (our index fund). Type to analyse a company instead")
+    if chosen:
+        data = load_prices(*chosen)
+        if data is None:
+            return
+        prices, title = data.prices, chosen[1]
+        signals, window = prepare(prices, ctx.settings.strategy), (prices.index[0], prices.index[-1])
+    elif st.session_state.get("factor_company"):
+        return  # The search box is still asking which company was meant.
+    else:
+        prices, signals, window = ctx.data.prices, ctx.signals, ctx.window
+        title = "Your uploaded file" if st.session_state.get("upload") else "Nippon India ETF Nifty 50 BeES (NIFTYBEES)"
+    st.header(title)
+    days = prices.index
+    picked = st.date_input("Day", value=days[-1], min_value=window[0], max_value=days[-1])
     row = days.searchsorted(str(picked), side="right") - 1
-    call, weights = ctx.signals.decisions[row], ctx.settings.strategy.weights
+    call, weights = signals.decisions[row], ctx.settings.strategy.weights
     if not call.factors:
         st.info("Not enough history on this day. The slowest indicators need about 200 trading days.")
         return
     st.caption(f"Scores at the close of {days[row]:%d %b %Y}, from −100 (bearish) to +100 (bullish).")
+    st.markdown(explain(call))
+    if chosen:
+        st.caption("The output of our rules, not advice. They were built and tested on NIFTYBEES, not on this company.")
     for cell, (name, value) in zip(st.columns(5), call.factors.items()):
         with cell.container(border=True, height="stretch"):
-            st.markdown(f"**{FACTOR_NAMES[name]}**")
+            st.markdown(f"**{FACTOR_NAMES[name]}**", help=FACTOR_REASONS[name])
             st.markdown(f"## {value:+.0f}")
             st.markdown(f"{ICONS[state(value)]} {state(value)}")
             st.caption(f"{phrase(name, value).capitalize()}. Weight {weights[name]:.0%}, "
                        f"adds {call.contributions[name]:+.1f} points.")
+    with st.expander("Why did we choose these five factors?", icon=":material/help:"):
+        st.markdown("\n".join(f"- **{FACTOR_NAMES[n]}:** {reason}" for n, reason in FACTOR_REASONS.items()))
     left, right = st.columns(2)
     with left:
         st.subheader("Shape of the evidence")
@@ -49,7 +69,7 @@ def render(ctx: Context) -> None:
     left, right = st.columns(2)
     with left:
         st.subheader("Do the factors repeat each other?")
-        table = ctx.signals.scores.loc[ctx.window[0]:ctx.window[1]].corr()
+        table = signals.scores.loc[window[0]:window[1]].corr()
         labels = [FACTOR_NAMES[n] for n in table]
         fig = go.Figure(go.Heatmap(z=table, x=labels, y=labels, zmin=-1, zmax=1, texttemplate="%{z:.2f}",
                                    colorscale=[[0, "#dc3c3d"], [0.5, "#383f4d"], [1, "#338ced"]],
@@ -62,7 +82,7 @@ def render(ctx: Context) -> None:
                    "so together they are less than two independent opinions.")
     with right:
         st.subheader("Inside overnight shock absorption")
-        parts = details(ctx.data.prices).iloc[max(0, row - 9):row + 1].sort_index(ascending=False)
+        parts = details(prices).iloc[max(0, row - 9):row + 1].sort_index(ascending=False)
         shown = parts.assign(gap=parts.gap * 100, recovery=parts.recovery * 100)[
             ["gap", "recovery", "shock", "close_place", "event"]]
         st.dataframe(shown, width="stretch", height=380, column_config={

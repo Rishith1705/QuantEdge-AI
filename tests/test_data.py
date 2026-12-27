@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from data.data_loader import load_csv
+from data.data_loader import company_list, company_words, load_csv, search_list
 from data.validator import DataError, clean
 from tests.helpers import random_market
 
@@ -57,3 +57,22 @@ def test_unusable_uploads_give_a_clear_error(text):
 def test_a_good_upload_loads():
     data = load_csv(io.StringIO(random_market().to_csv()), "mine.csv")
     assert len(data.prices) == 700 and "mine.csv" in data.source
+
+
+@pytest.mark.parametrize("question, name", [
+    ("Is TCS good to buy?", "TCS"), ("hdfc bank", "hdfc bank"), ("Tell me about M&M shares.", "M&M"),
+    ("should I buy the stock?", "")])
+def test_company_name_is_found_in_a_question(question, name):
+    assert company_words(question) == name
+
+
+@pytest.mark.parametrize("typed, first", [("tcs", "TCS.NS"), ("TCS", "TCS.NS"), ("Is infosys good?", "INFY.NS"), ("HdFc bAnK", "HDFCBANK.NS")])
+def test_company_search_ignores_case_and_ranks_best_first(typed, first):
+    assert next(iter(search_list(typed, company_list()))) == first
+
+
+def test_one_letter_lists_companies_starting_with_it():
+    companies = company_list()
+    found = search_list("h", companies)
+    assert found == search_list("H", companies) and len(found) > 100
+    assert all(s.startswith("H") or n.upper().startswith("H") for s, n in list(found.items())[:50])

@@ -18,6 +18,14 @@ BUY, SELL, OUT = "BUY", "SELL", "STAY OUT"
 FACTOR_NAMES = {"trend": "Trend strength", "momentum": "Momentum", "volatility": "Volatility regime",
                 "volume": "Volume confirmation", "osa": "Overnight shock absorption"}
 
+FACTOR_REASONS = {
+    "trend": "Markets that have been rising often keep rising for a while, so we prefer to buy with the trend.",
+    "momentum": "A trend can be old and tired. Momentum checks that the move still has speed.",
+    "volatility": "In wild markets, stops are hit more often and gaps are larger, so we hold back.",
+    "volume": "A move that many people traded is more believable than one on a quiet day.",
+    "osa": "News lands while the market is shut. How buyers respond to a surprise open shows real demand.",
+}
+
 
 def _weights() -> dict[str, float]:
     return {"trend": 0.25, "momentum": 0.20, "volatility": 0.15, "volume": 0.20, "osa": 0.20}

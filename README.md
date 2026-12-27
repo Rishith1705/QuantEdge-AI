@@ -18,6 +18,18 @@ QuantEdge scores an Indian index fund (NIFTYBEES, NSE) on five factors each day,
 
 **We found no proven edge.** The system kept losses small, mostly by holding about 90% cash. Our original factor, Overnight Shock Absorption, improved the return in both the development period (+2.5 points) and the final test (+1.3), but the final test has only 15 trades.
 
+## Why these five factors
+
+| Factor | Why we chose it |
+|---|---|
+| Trend strength | Rising markets often keep rising for a while |
+| Momentum | Checks that the move still has speed |
+| Volatility regime | Wild markets hit stops more often, so we hold back |
+| Volume confirmation | A move many people traded is more believable |
+| Overnight shock absorption (our own) | How buyers respond to a surprise open shows real demand |
+
+The [method page](docs/METHODOLOGY.md) shows what each one added.
+
 ## Run it
 
 Needs Python 3.11 or newer. Price data is included.
@@ -37,6 +49,8 @@ Open http://127.0.0.1:8501. If a chart fails to load right after startup, refres
 | `python run.py report` | Repeats every experiment and rewrites `reports/`, in about 5 seconds |
 | `python run.py refresh` | Downloads newer prices. This breaks the final-test lock |
 | `python run.py lock` | Freezes the rules, code and data again |
+
+The **Company lookup** page tries the same rules on any NSE company, and **Five-factor analysis** can score one too. It suggests names as you type, from a saved copy of NSE's official list. Prices need the internet, and the page is for exploring only: our tested result is for NIFTYBEES.
 
 ## How it works
 

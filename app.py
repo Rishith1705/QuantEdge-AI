@@ -5,7 +5,7 @@ import streamlit as st
 
 from backtesting.walk_forward import versions_seen
 from config import APP_NAME, ROOT, TAGLINE
-from dashboard import (analytics, backtest, data_explorer, factor_analysis, methodology, overview,
+from dashboard import (analytics, backtest, company, data_explorer, factor_analysis, methodology, overview,
                        risk_dashboard, signals)
 from dashboard.common import CSS, DEVELOPMENT, FINAL, context
 from data.validator import DataError
@@ -14,6 +14,7 @@ PAGES = {
     "Dashboard": (overview, "dashboard"), "Trading signals": (signals, "candlestick_chart"),
     "Five-factor analysis": (factor_analysis, "hub"), "Backtesting": (backtest, "science"),
     "Risk management": (risk_dashboard, "shield"), "Performance analytics": (analytics, "monitoring"),
+    "Company lookup": (company, "search"),
     "Data explorer": (data_explorer, "database"), "Methodology & AI log": (methodology, "menu_book"),
 }
 

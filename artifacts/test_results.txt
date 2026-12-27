@@ -27,6 +27,15 @@ tests/test_data.py::test_unusable_uploads_give_a_clear_error[date,open\n2020-01-
 tests/test_data.py::test_unusable_uploads_give_a_clear_error[a,b\n1,2] PASSED
 tests/test_data.py::test_unusable_uploads_give_a_clear_error[date,open,high,low,close,volume\n2020-01-01,1,1,1,1,1] PASSED
 tests/test_data.py::test_a_good_upload_loads PASSED
+tests/test_data.py::test_company_name_is_found_in_a_question[Is TCS good to buy?-TCS] PASSED
+tests/test_data.py::test_company_name_is_found_in_a_question[hdfc bank-hdfc bank] PASSED
+tests/test_data.py::test_company_name_is_found_in_a_question[Tell me about M&M shares.-M&M] PASSED
+tests/test_data.py::test_company_name_is_found_in_a_question[should I buy the stock?-] PASSED
+tests/test_data.py::test_company_search_ignores_case_and_ranks_best_first[tcs-TCS.NS] PASSED
+tests/test_data.py::test_company_search_ignores_case_and_ranks_best_first[TCS-TCS.NS] PASSED
+tests/test_data.py::test_company_search_ignores_case_and_ranks_best_first[Is infosys good?-INFY.NS] PASSED
+tests/test_data.py::test_company_search_ignores_case_and_ranks_best_first[HdFc bAnK-HDFCBANK.NS] PASSED
+tests/test_data.py::test_one_letter_lists_companies_starting_with_it PASSED
 tests/test_decisions.py::test_three_possible_decisions PASSED
 tests/test_decisions.py::test_thresholds_are_inclusive PASSED
 tests/test_decisions.py::test_score_is_the_weighted_sum PASSED
@@ -59,7 +68,6 @@ tests/test_risk.py::test_drawdown PASSED
 tests/test_risk.py::test_daily_limit_blocks_entries_for_one_day_only PASSED
 tests/test_risk.py::test_weekly_limit_exits_and_clears_next_week PASSED
 tests/test_risk.py::test_overall_limit_is_permanent PASSED
-========================================================================================= 61 passed in 6.33s ==========================================================================================
 tests/test_dashboard.py::test_page_opens[overview-Final test (unseen)] PASSED
 tests/test_dashboard.py::test_page_opens[overview-Development (2015 to mid-2024)] PASSED
 tests/test_dashboard.py::test_page_opens[signals-Final test (unseen)] PASSED
@@ -72,6 +80,8 @@ tests/test_dashboard.py::test_page_opens[risk_dashboard-Final test (unseen)] PAS
 tests/test_dashboard.py::test_page_opens[risk_dashboard-Development (2015 to mid-2024)] PASSED
 tests/test_dashboard.py::test_page_opens[analytics-Final test (unseen)] PASSED
 tests/test_dashboard.py::test_page_opens[analytics-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[company-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[company-Development (2015 to mid-2024)] PASSED
 tests/test_dashboard.py::test_page_opens[data_explorer-Final test (unseen)] PASSED
 tests/test_dashboard.py::test_page_opens[data_explorer-Development (2015 to mid-2024)] PASSED
 tests/test_dashboard.py::test_page_opens[methodology-Final test (unseen)] PASSED
@@ -83,7 +93,16 @@ tests/test_dashboard.py::test_pages_accept_an_upload[factor_analysis] PASSED
 tests/test_dashboard.py::test_pages_accept_an_upload[backtest] PASSED
 tests/test_dashboard.py::test_pages_accept_an_upload[risk_dashboard] PASSED
 tests/test_dashboard.py::test_pages_accept_an_upload[analytics] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[company] PASSED
 tests/test_dashboard.py::test_pages_accept_an_upload[data_explorer] PASSED
 tests/test_dashboard.py::test_pages_accept_an_upload[methodology] PASSED
 tests/test_dashboard.py::test_lab_runs_and_reports_bad_weights PASSED
-========================================================================================= 26 passed in 33.52s =========================================================================================
+tests/test_dashboard.py::test_company_lookup_shows_history_and_a_warning PASSED
+tests/test_dashboard.py::test_company_lookup_asks_when_many_match PASSED
+tests/test_dashboard.py::test_factor_analysis_of_a_company PASSED
+tests/test_dashboard.py::test_factor_analysis_waits_for_a_choice PASSED
+tests/test_dashboard.py::test_company_lookup_picks_a_suggestion PASSED
+tests/test_dashboard.py::test_company_lookup_explains_a_short_history PASSED
+tests/test_dashboard.py::test_company_lookup_with_no_match PASSED
+============================= 70 passed in 9.23s ==============================
+============================= 36 passed in 56.60s =============================

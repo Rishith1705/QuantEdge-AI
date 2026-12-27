@@ -8,6 +8,8 @@
 |---|---|---|
 | Its price cleaning skipped special weekend sessions. A false open on 14 Nov 2020 triggered a stop that never really happened | One day lost 1.5%, which should not happen when a trade risks 0.5% | Days with no index price are removed and counted |
 | The Run backtest button crashed | An automated test pressed it | A naming clash was fixed |
+| Company lookup found nothing for a full question such as "is tcs good" | Trying real questions against the live search | Common question words are removed before searching |
+| Company lookup showed "no match" for a single letter such as "H" | We typed one letter | The box now suggests companies from NSE's official list while typing |
 | The first "locked" fingerprint covered settings and prices, but not the trading code | Review before locking | The code is now part of the fingerprint |
 
 ## What was accepted

@@ -5,13 +5,14 @@ import streamlit as st
 
 from backtesting.backtest_engine import rejected
 from config import BUY
-from dashboard.common import Context, call_card, chart, contribution_chart, percent
+from dashboard.common import HINTS, Context, call_card, chart, contribution_chart, percent
 from engine.signal_explainer import explain
 from engine.strategy import make_plan
 
 
 def render(ctx: Context) -> None:
     st.title("Trading signals")
+    st.write("Pick a day to see what the system decided at the close, and why.")
     days = ctx.data.prices.index
     start, end = ctx.window
     buys = [d for d, r in ctx.result.journal.iterrows() if r.did.startswith("Enter")]
@@ -44,9 +45,9 @@ def render(ctx: Context) -> None:
         plan = make_plan(price * (1 + ctx.settings.costs.slippage), ctx.signals.atr.iloc[row], equity, equity, ctx.settings)
         cells = st.columns(4)
         cells[0].metric("Entry", f"₹{plan.entry:,.2f}")
-        cells[1].metric("Stop-loss", f"₹{plan.stop:,.2f}", percent(plan.stop / plan.entry - 1), delta_color="off", delta_arrow="off")
-        cells[2].metric("Take-profit", f"₹{plan.target:,.2f}", percent(plan.target / plan.entry - 1), delta_color="off", delta_arrow="off")
-        cells[3].metric("Reward for risk", f"{plan.reward_ratio:.1f} to 1")
+        cells[1].metric("Stop-loss", f"₹{plan.stop:,.2f}", percent(plan.stop / plan.entry - 1), delta_color="off", delta_arrow="off", help=HINTS["stop"])
+        cells[2].metric("Take-profit", f"₹{plan.target:,.2f}", percent(plan.target / plan.entry - 1), delta_color="off", delta_arrow="off", help=HINTS["target"])
+        cells[3].metric("Reward for risk", f"{plan.reward_ratio:.1f} to 1", help=HINTS["ratio"])
         cells = st.columns(4)
         cells[0].metric("Shares", f"{plan.quantity:,}")
         cells[1].metric("Position value", f"₹{plan.quantity * plan.entry:,.0f}")

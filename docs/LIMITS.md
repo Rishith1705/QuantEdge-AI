@@ -17,4 +17,5 @@
 - **Short selling:** an ETF held for delivery cannot be sold short overnight. SELL means exit.
 - **Improving settings after the final test:** the test would no longer be unseen.
 - **Better-looking validation settings:** a 4 × ATR target did better on validation. Picking the best of twelve is how backtests mislead.
+- **A tested result for individual companies:** the Company lookup page, and company scores on the Five-factor analysis page, are for exploring only. People tend to look up companies that already did well, which flatters any backtest.
 - **Live trading and broker connections:** outside the rules, and unsafe.
