@@ -51,6 +51,10 @@ flowchart LR
     E --> H[Reports<br/>reports/]
 ```
 
+Data flows one way. We clean the prices, score five factors, make a decision, then simulate the trade under the risk limits. The dashboard sits on top: it shows results and can run experiments, but it contains no trading rules. So a rule can change without touching the screens, and the rules can be tested without opening the app.
+
+Today's trade always uses yesterday's decision and fills at today's open. Tests change future prices and check that past results stay the same.
+
 | To change | Edit |
 |---|---|
 | Weights, thresholds, stops, risk limits, costs | `config.py` |
