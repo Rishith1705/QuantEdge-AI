@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five-factor NIFTY backtest</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a6a6a6);--line:light-dark(#dedede,#3a3a3a);--field:light-dark(#0e3d7e,#0e2d58);--sys:light-dark(#257de0,#338ced);--hold:light-dark(#f47230,#e76624);--neg:light-dark(#ec4647,#eb6263);--bar:light-dark(#b9b9b9,#5c5c5c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header,section{padding:36px max(5vw,16px)}header{background:var(--field);color:#fff}
+header>*,section>*{max-width:1200px;margin-inline:auto}
+section+section{border-top:1px solid var(--line)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;margin-block:0 14px;max-width:1200px}h2{font-size:26px;line-height:1.2;margin-block:0 8px}h3{font-size:16px;margin:0 0 6px}
+p{margin-block:0 14px}p>span{display:block;max-width:72ch}.soft{color:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin-block:26px 0}
+dt{font-size:14px;opacity:.85}dd{margin:0;font-size:32px;font-weight:650;line-height:1.2}dd small{display:block;font-size:14px;font-weight:400;opacity:.85}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:32px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--soft)}
+.heat td{text-align:center}.trades td:last-child,.trades th:last-child{text-align:left;min-width:380px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-block:0 8px}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}label{font-size:14px;display:grid;gap:4px}
+input,select{font:inherit;min-height:44px;padding:6px 10px;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:6px}
+:focus-visible{outline:3px solid var(--sys);outline-offset:2px}
+.push{display:grid;grid-template-columns:90px 1fr 56px;gap:10px;align-items:center;margin-block:7px;font-size:15px}.track{position:relative;height:14px;border-left:0}.track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}.track b{position:absolute;top:0;bottom:0;border-radius:3px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:13px;display:none;z-index:9;white-space:pre-line}
+</style></head><body>
+<header><h1 id="headline"></h1><p><span id="lede"></span></p><dl id="tiles"></dl></header>
+<section><h2>Growth of Rs 100</h2><p class="soft"><span>After all costs, including 5% a year to carry a long future. The comparison holds NIFTY all the time, at the system's average exposure.</span></p>
+<div class="key"><span><i style="background:var(--sys)"></i>Five-factor system</span><span><i style="background:var(--hold)"></i>NIFTY held at the same average exposure</span></div><div class="two" id="growth"></div></section>
+<section><h2>Results against targets and limits</h2><div class="wrap"><table id="targets"></table></div></section>
+<section><h2>Did each factor help?</h2><p class="soft"><span>Profit gained or lost by having the factor on the team: the full system minus the same system without it, in percentage points.</span></p><div class="two" id="factors"></div></section>
+<section><h2>Could it be luck?</h2><p class="soft"><span>We slid the same signals to the wrong dates 500 times. A real edge should beat almost all of these. The line marks the real result.</span></p><div class="two" id="luck"></div></section>
+<section><h2>Profit by month</h2><p class="soft"><span>Percent of equity at the start of each month.</span></p><div class="wrap"><table class="heat" id="months"></table></div></section>
+<section><h2>Ask why</h2><p class="soft"><span>Pick any trading day, including the days it stayed out. Bars show how hard each factor pushed towards buy (right) or sell (left).</span></p><div class="controls"><label>Trading day<input type="date" id="day"></label></div><div id="why" aria-live="polite"></div></section>
+<section><h2>Every trade</h2><div class="controls"><label>Period<select id="period"></select></label><label>Show<select id="kind"><option value="">All trades</option><option value="win">Winners</option><option value="loss">Losers</option><option value="Buy">Buys</option><option value="Sell">Sells</option></select></label></div><div class="wrap"><table class="trades" id="trades"></table></div></section>
+<section><h2>Harsher costs and different settings</h2><p class="soft"><span>If small changes flip the result, the result is fragile.</span></p><div class="wrap"><table id="stress"></table></div></section>
+<section><h2>Every version we tried</h2><p class="soft"><span>All on the design years only. Picking the best of five makes the design result look better than it is, which is why the sealed years matter.</span></p><div class="wrap"><table id="revisions"></table></div><p class="soft" style="margin-top:20px"><span id="sealnote"></span></p></section>
+<div id="tip"></div>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>{
+const D=JSON.parse(document.getElementById('payload').textContent),$=id=>document.getElementById(id);
+const W=D.windows,keys=Object.keys(W),names={design:'Design years',sealed:'Sealed years'},L=D.limits;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pc=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%';
+const main=W.sealed||W.design,S=main.stats,span=w=>w.from.slice(0,4)+'–'+w.to.slice(0,4);
+const lead=S.total>0?'made':'lost',beat=S.total>main.matched_total;
+$('headline').textContent=`${W.sealed?'On years it had never seen':'On the design years'}, the system ${lead} ${Math.abs(S.total*100).toFixed(1)}%`;
+$('lede').textContent=`NIFTY 50 futures, ${span(main)}, after costs. Holding NIFTY at the same average exposure returned ${pc(main.matched_total)}, so the system ${beat?'did better':'did worse'} than simply holding. The same signals placed on wrong dates did at least as well ${(main.luck.beaten_by*100).toFixed(0)}% of the time, ${S.total<=0?'so its timing showed no skill here.':main.luck.beaten_by<=.05?'so luck alone is an unlikely explanation.':'so we cannot rule out luck.'} Simulated money only.`;
+const tile=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`;
+$('tiles').innerHTML=tile('Profit',pc(S.total),pc(S.yearly)+' a year')+tile('Win rate',(S.win_rate*100).toFixed(0)+'%',S.trades+' trades')+tile('Largest drawdown',pc(S.max_drawdown),'limit '+pc(-L.max_drawdown,0))+tile('Months on target',S.months_on_target+' of '+S.months,'target '+pc(L.month_target,0)+' a month')+tile('Worst trade',pc(S.worst_trade),'planned '+pc(-L.risk_per_trade,0));
+const table=(id,head,rows)=>$(id).innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+const st=f=>keys.map(k=>f(W[k].stats,W[k]));
+table('targets',['Measure','Target or limit',...keys.map(k=>`${names[k]} ${span(W[k])}`)],[
+['Months reaching the profit target',pc(L.month_target,0)+' a month',...st(s=>`${s.months_on_target} of ${s.months}`)],
+['Worst month','stop at '+pc(-L.month_loss,0),...st(s=>pc(s.worst_month))],
+['Worst single trade','planned '+pc(-L.risk_per_trade,0),...st(s=>pc(s.worst_trade))],
+['Largest drawdown','stop at '+pc(-L.max_drawdown,0),...st(s=>pc(s.max_drawdown))],
+['Profit after costs','–',...st(s=>pc(s.total))],['NIFTY, same average exposure','–',...st((s,w)=>pc(w.matched_total))],
+['NIFTY, fully invested, less carry','–',...st((s,w)=>`${pc(w.hold.total)} (drawdown ${pc(w.hold.max_drawdown)})`)],
+['Return for risk (Sharpe): system / NIFTY','–',...st((s,w)=>`${s.sharpe.toFixed(2)} / ${w.hold.sharpe.toFixed(2)}`)],
+['Win rate','–',...st(s=>`${(s.win_rate*100).toFixed(0)}% of ${s.trades}`)],['Buys / sells','–',...st(s=>`${s.longs} / ${s.trades-s.longs}`)],
+['Days with a position','–',...st(s=>(s.invested*100).toFixed(0)+'%')],['Costs paid, share of starting capital','–',...st(s=>(s.costs*100).toFixed(1)+'%')]]);
+const tip=$('tip'),show=(e,t)=>{tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px'},hide=()=>tip.style.display='none';
+const panel=(box,k,extra='')=>{const d=document.createElement('div');d.innerHTML=`<h3>${names[k]}, ${span(W[k])}</h3><svg role="img"></svg>${extra}`;$(box).append(d);return d.querySelector('svg')};
+const watch=(svg,draw)=>{new ResizeObserver(()=>draw(svg.clientWidth||500)).observe(svg)};
+const all=keys.flatMap(k=>[...W[k].equity,...W[k].matched]),lo=Math.floor(Math.min(...all)/5)*5,hi=Math.ceil(Math.max(...all)/5)*5,dl=Math.floor(Math.min(...keys.flatMap(k=>W[k].drawdown))/2)*2;
+for(const k of keys){const w=W[k],svg=panel('growth',k),n=w.dates.length;watch(svg,X=>{
+ const H=350,h=230,l=36,x=i=>l+(X-l-4)*i/(n-1),y=v=>10+(h-10)*(hi-v)/(hi-lo),z=v=>272+58*v/dl,path=(a,f)=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+f(v).toFixed(1)).join('');
+ let g='';const step=hi-lo>40?10:5;for(let v=lo;v<=hi;v+=step)g+=`<line x1="${l}" x2="${X}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+4}">${v}</text>`;
+ let last='',lx=-99;w.dates.forEach((d,i)=>{const yr=d.slice(0,4);if(yr!==last){last=yr;if(x(i)-lx>44&&x(i)<X-30){g+=`<text x="${x(i)}" y="${H}">${yr}</text>`;lx=x(i)}}});
+ svg.setAttribute('height',H+6);svg.innerHTML=g+`<text x="${l}" y="262">Drawdown, % below the peak</text><path d="${path(w.drawdown,z)}L${x(n-1)} 272L${l} 272Z" fill="var(--bar)"/><text x="0" y="334">${dl}</text><path d="${path(w.matched,y)}" fill="none" stroke="var(--hold)" stroke-width="2"/><path d="${path(w.equity,y)}" fill="none" stroke="var(--sys)" stroke-width="2"/><line class="c" y1="10" y2="330" stroke="var(--soft)" visibility="hidden"/>`;
+ const c=svg.querySelector('.c');svg.onpointermove=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-svg.getBoundingClientRect().left-l)/(X-l-4)*(n-1))));c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');show(e,`${w.dates[i]}\nSystem ${w.equity[i].toFixed(1)}\nNIFTY ${w.matched[i].toFixed(1)}\nDrawdown ${w.drawdown[i].toFixed(1)}%`)};svg.onpointerleave=()=>{hide();c.setAttribute('visibility','hidden')}})}
+const big=Math.max(...keys.flatMap(k=>W[k].factors.map(f=>Math.abs(f.helped))));
+for(const k of keys){const svg=panel('factors',k);watch(svg,X=>{const l=80,m=l+(X-l)/2,r=(X-l)/2-58;svg.setAttribute('height',200);
+ svg.innerHTML=W[k].factors.map((f,i)=>{const y=i*38+8,b=Math.max(1,Math.abs(f.helped)/big*r),p=f.helped>=0;return `<g data-i="${i}"><rect x="0" y="${y-6}" width="${X}" height="36" fill="transparent"/><text x="0" y="${y+16}" style="fill:var(--ink);font-size:15px">${f.name}</text><rect x="${p?m:m-b}" y="${y+2}" width="${b}" height="20" rx="3" fill="${p?'var(--sys)':'var(--neg)'}"/><text x="${p?m+b+6:m-b-6}" y="${y+17}" text-anchor="${p?'start':'end'}">${pc(f.helped).replace('%','')}</text></g>`}).join('')+`<line x1="${m}" x2="${m}" y1="0" y2="194" stroke="var(--soft)"/>`;
+ svg.onpointermove=e=>{const g=e.target.closest('g');if(!g)return hide();const f=W[k].factors[g.dataset.i];show(e,`${f.name}\nSystem without it ${pc(f.without)}\nTrading alone ${pc(f.alone)}`)};svg.onpointerleave=hide})}
+for(const k of keys){const w=W[k],t=w.luck.totals,real=w.stats.total,a=Math.min(real,...t),b=Math.max(real,...t),B=24,bins=Array(B).fill(0);t.forEach(v=>bins[Math.min(B-1,Math.floor((v-a)/(b-a)*B))]++);const top=Math.max(...bins);
+ const svg=panel('luck',k,`<p class="soft">${(w.luck.beaten_by*100).toFixed(0)}% of the wrong-date runs did as well or better.</p>`);watch(svg,X=>{const x=v=>4+(X-8)*(v-a)/(b-a),bw=(X-8)/B,anchor=x(real)>X/2?'end':'start';svg.setAttribute('height',210);
+ svg.innerHTML=bins.map((c,i)=>`<rect data-i="${i}" x="${5+i*bw}" y="${180-c/top*145}" width="${bw-2}" height="${c/top*145}" rx="2" fill="var(--bar)"/>`).join('')+`<line x1="${x(real)}" x2="${x(real)}" y1="22" y2="180" stroke="var(--sys)" stroke-width="3"/><text x="${x(real)}" y="14" text-anchor="${anchor}" style="fill:var(--ink)">Real dates ${pc(real)}</text><text x="4" y="200">${pc(a)}</text><text x="${X-4}" y="200" text-anchor="end">${pc(b)}</text>`;
+ svg.onpointermove=e=>{const i=e.target.dataset.i;if(i===undefined)return hide();show(e,`${bins[i]} runs\n${pc(a+(b-a)*i/B)} to ${pc(a+(b-a)*(+i+1)/B)}`)};svg.onpointerleave=hide})}
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+$('months').innerHTML=`<thead><tr><th>Year</th>${mon.map(m=>`<th style="text-align:center">${m}</th>`).join('')}<th style="text-align:center">Year</th></tr></thead><tbody>`+keys.map(k=>Object.entries(W[k].years).map(([y,v])=>`<tr><td>${y}${k=='sealed'?' (sealed)':''}</td>${mon.map((_,i)=>{const r=W[k].months[y+'-'+String(i+1).padStart(2,'0')];return r===undefined?'<td></td>':`<td style="background:color-mix(in srgb,var(${r>=0?'--sys':'--neg'}) ${Math.min(45,Math.abs(r)*1100).toFixed(0)}%,transparent)">${pc(r)}</td>`}).join('')}<td><b>${pc(v)}</b></td></tr>`).join('')).join('')+'</tbody>';
+const days=keys.flatMap(k=>W[k].days),day=$('day');day.min=days[0][0];day.max=days.at(-1)[0];
+const why=()=>{const d=days.findLast(r=>r[0]<=day.value);if(!d)return;$('why').innerHTML=`<h3>${d[0]}: ${esc(d[1])}</h3><p><span>${esc(d[2])}.</span></p><div style="max-width:620px">${Object.entries(d[3]).map(([n,p])=>`<div class="push"><span>${esc(n)}</span><div class="track"><b style="${p>=0?'left:50%':'right:50%'};width:${Math.min(50,Math.abs(p)*250)}%;background:var(${p>=0?'--sys':'--neg'})"></b></div><span>${p>0?'+':''}${p.toFixed(2)}</span></div>`).join('')}</div>`};
+day.value=main.trades.length?main.trades.at(-1).in:day.max;day.oninput=why;why();
+$('period').innerHTML=[...keys].reverse().map(k=>`<option value="${k}">${names[k]}</option>`).join('');
+const trades=()=>{const f=$('kind').value;table('trades',['Bought or sold','Lots','In','Out','Entry','Exit','Result','Exit reason','Why it traded'],W[$('period').value].trades.filter(t=>!f||t.side==f||f==(t.pnl>0?'win':'loss')).map(t=>[t.side,t.lots,t.in,t.out,t.entry.toFixed(0),t.exit.toFixed(0),pc(t.share,2),esc(t.why_out),esc(t.why)]))};
+$('period').onchange=$('kind').onchange=trades;trades();
+table('stress',['Change',...keys.flatMap(k=>[names[k]+' profit','Drawdown'])],W.design.stress.map((r,i)=>[esc(r.name),...keys.flatMap(k=>[pc(W[k].stress[i].total),pc(W[k].stress[i].max_drawdown)])]));
+table('revisions',['Version','Profit','Sharpe','Drawdown','Trades','Win rate'],D.revisions.map(r=>[esc(r.name),pc(r.total),r.sharpe.toFixed(2),pc(r.max_drawdown),r.trades,(r.win_rate*100).toFixed(0)+'%']));
+$('sealnote').textContent=(D.seal?`Rules sealed ${D.seal.sealed_at}, fingerprint ${D.seal.fingerprint.slice(0,12)}. Rule sets that have seen the sealed years: ${D.seal.versions}. `:'The sealed years have not been opened. ')+`Latest signal, from the close of ${D.latest.date}: ${D.latest.reason}.`;
+}</script></body></html>
