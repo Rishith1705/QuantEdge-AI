@@ -1,62 +1,69 @@
-# Five-factor NIFTY trading system
+# QuantEdge AI
 
-Weighs five factors each day, then decides to **buy, sell or stay out** of NIFTY 50 futures, with a reason every time. Dumroo Hackathon 2026, Problem 1. Simulated money only.
+**Five factors. One decision. Explainable trading intelligence.**
 
-**Result:** +11.5% on the design years (2016–2023), then **−4.6% on sealed years (2024–2026)** that were opened only after the rules were frozen. NIFTY, after the same carry cost, returned +0.2% over the sealed years. We found no reliable edge, and the report shows how we know.
+QuantEdge scores an Indian index fund (NIFTYBEES, NSE) on five factors each day, decides to **BUY, SELL or STAY OUT**, and explains why. Built for the Dumroo Hackathon 2026, Problem 1. Historical simulation only: no broker connection and no real money.
+
+![Dashboard](docs/screenshots/1-dashboard.png)
+
+## The result
+
+| After costs | Training 2015–Mar 2022 | Validation to Jul 2024 | **Final test to Dec 2026** |
+|---|---|---|---|
+| QuantEdge | +12.1% | +1.9% | **−1.5%** |
+| Buy and hold | +104.8% | +59.0% | +4.0% |
+| EMA crossover | +126.8% | +41.5% | +0.5% |
+| QuantEdge's largest drawdown | −3.5% | −2.6% | −3.0% |
+| Buy and hold's largest drawdown | −36.3% | −14.5% | −15.2% |
+
+**We found no proven edge.** The system kept losses small, mostly by holding about 90% cash. Our original factor, Overnight Shock Absorption, improved the return in both the development period (+2.5 points) and the final test (+1.3), but the final test has only 15 trades.
 
 ## Run it
 
-Needs Python 3.11 or newer. The data is included, so no internet or API key is needed after installing.
+Needs Python 3.11 or newer. Price data is included.
 
 ```
+python -m venv .venv
+.venv\Scripts\activate            # Mac or Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m unittest                        # 19 tests, a few seconds
-python -m fivefactor final                # full backtest, about half a minute
+streamlit run app.py
 ```
 
-Then open `report/index.html`.
+Open http://127.0.0.1:8501. If a chart fails to load right after startup, refresh the page.
 
 | Command | What it does |
 |---|---|
-| `python -m fivefactor explain 2024-12-05` | Why it bought, sold or stayed out after that day's close |
-| `python -m fivefactor design` | Backtest the design years only, for trying ideas |
-| `python -m fivefactor seal` | Freeze the rules and data |
-| `python -m fivefactor final` | Open the sealed years. Refuses if anything changed since the seal |
-| `python -m fivefactor download` | Refresh the data. This breaks the seal |
+| `python -m pytest` | Runs all tests, in about 20 seconds |
+| `python run.py report` | Repeats every experiment and rewrites `reports/`, in about 5 seconds |
+| `python run.py refresh` | Downloads newer prices. This breaks the final-test lock |
+| `python run.py lock` | Freezes the rules, code and data again |
 
-## The five factors
+## How it works
 
-Each scores from −1 (sell) to +1 (buy), using only data known at that day's close.
+```mermaid
+flowchart LR
+    A[Yahoo Finance or your CSV] --> B[Clean and check<br/>data/]
+    B --> C[Five factors<br/>factors/]
+    C --> D[Decision and reason<br/>engine/]
+    D --> E[Day-by-day backtest<br/>backtesting/]
+    F[Loss limits<br/>risk/] --> E
+    E --> G[Dashboard<br/>dashboard/]
+    E --> H[Reports<br/>reports/]
+```
 
-| Factor | Idea | Why we chose it |
-|---|---|---|
-| `trend` | Six-month move against normal volatility | Markets that have been rising often keep rising |
-| `fear` | India VIX minus the volatility that really happened | When insurance is expensive, bad news is already priced in |
-| `rupee` | Rupee's 20-day move against the dollar | A falling rupee often means foreign money is leaving |
-| `dip` | Last week's move, reversed | Short-term moves often overshoot |
-| `curiosity` | **Our own.** How unusually many people are reading Wikipedia's pages on crashes, bear markets, financial crises and recessions | People look up what worries them before they act on it |
-
-## The rules
-
-- **Decide:** average the five scores. Buy at +0.20 or more, sell at −0.35 or less, and only if at least 3 of 5 factors agree. Otherwise stay out.
-- **Trade:** at the next day's open. Leave when conviction changes sign or the stop is hit.
-- **Size:** hitting the stop (2 × average daily range) should cost 1% of equity. Borrowing is capped at 1.5 × equity.
-- **Target:** 1% a month. Once reached, no new trades that month and a tighter stop on the open one.
-- **Limits:** out for the month at −3%. Shut down for good at −12% from the peak.
-- **Costs:** 0.05% each way, plus 5% a year for holding a long future.
-
-## Where things are
-
-| File | Job |
+| To change | Edit |
 |---|---|
-| `fivefactor/config.py` | Every number above. Start here to change behaviour |
-| `fivefactor/data.py` | Download, clean, and delay each source to when it was really available |
-| `fivefactor/factors.py` | The five factors |
-| `fivefactor/engine.py` | Scores to decision and reason |
-| `fivefactor/risk.py` | Position size and limits |
-| `fivefactor/backtest.py` | Day-by-day simulation |
-| `fivefactor/research.py` | Factor removal, wrong-date test, stress tests |
-| `fivefactor/seal.py` | Freezes the rules and logs every opening |
-| `docs/one-page.pdf` | Design, limits, what we left out, AI log |
+| Weights, thresholds, stops, risk limits, costs | `config.py` |
+| A factor's formula | its file in `factors/` |
+| When to buy or sell | `engine/decision_engine.py` |
+| The wording of explanations | `engine/signal_explainer.py` |
+| Order fills and charges | `backtesting/execution.py` |
 
-Data: Yahoo Finance (NIFTY 50, India VIX, USD/INR) and Wikimedia page views.
+## Read more
+
+- [Backtest report](reports/BACKTEST_REPORT.md): all metrics, benchmarks, factor removal and risk results
+- [Method and formulas](docs/METHODOLOGY.md), including the OSA factor
+- [Limits and what we left out](docs/LIMITS.md)
+- [AI log](docs/AI_LOG.md)
+- [One-page summary](docs/one-page.pdf)
+- [Demo walkthrough](docs/DEMO.md)

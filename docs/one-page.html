@@ -1,30 +1,21 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Five-factor NIFTY system</title>
-<style>@page{size:A4;margin:12mm 14mm}body{font:9.6pt/1.36 "Segoe UI",sans-serif;color:#191919;margin:0 auto;max-width:182mm}h1{font-size:18pt;line-height:1.1;margin:0 0 4px;color:#0e3d7e}h2{font-size:11.5pt;margin:9px 0 2px;color:#0e3d7e}p{margin:0 0 4px}ul{margin:0;padding-left:15px}li{margin-bottom:2px}table{border-collapse:collapse;width:100%;margin:5px 0}td,th{border-bottom:1px solid #ccc;padding:2px 6px;text-align:right}td:first-child,th:first-child{text-align:left}</style>
-<h1>Five factors, one sealed test, and an honest loss</h1>
-<p>The system trades simulated NIFTY 50 futures. It made 11.5% on the years we designed it on and lost 4.6% on years it had never seen. We found no reliable edge.</p>
-<table><tr><th>After all costs<th>Design 2016–2023<th>Sealed 2024–2026</tr>
-<tr><td>System profit<td>+11.5%<td>−4.6%</tr><tr><td>NIFTY at the same average exposure<td>+9.8%<td>+0.2%</tr>
-<tr><td>Win rate<td>49% of 114 trades<td>47% of 47 trades</tr><tr><td>Largest drawdown (limit 12%)<td>−7.9%<td>−8.9%</tr>
-<tr><td>Months reaching the 1% target<td>22 of 96<td>2 of 36</tr><tr><td>Same signals on wrong dates did as well<td>11% of the time<td>56% of the time</tr></table>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>QuantEdge AI</title>
+<style>@page{size:A4;margin:11mm 14mm}body{font:9.3pt/1.34 "Segoe UI",sans-serif;color:#191919;margin:0 auto;max-width:182mm}h1{font-size:18pt;line-height:1.1;margin:0 0 4px;color:#0e3d7e}h2{font-size:11.5pt;margin:8px 0 2px;color:#0e3d7e}p{margin:0 0 4px}ul{margin:0;padding-left:15px}li{margin-bottom:2px}table{border-collapse:collapse;width:100%;margin:5px 0}td,th{border-bottom:1px solid #ccc;padding:2px 6px;text-align:right}td:first-child,th:first-child{text-align:left}</style>
+<h1>QuantEdge AI: five factors, one explained decision</h1>
+<p>QuantEdge decides each day whether to buy, sell or stay out of NIFTYBEES, an NSE index fund. On its unseen final test it lost 1.5%, while buying and holding made 4.0%. We found no proven edge, and show how we know.</p>
+<table><tr><th>After all costs<th>Training 2015–Mar 2022<th>Validation to Jul 2024<th>Final test to Dec 2026</tr>
+<tr><td>QuantEdge return<td>+12.1%<td>+1.9%<td>−1.5%</tr><tr><td>Buy and hold<td>+104.8%<td>+59.0%<td>+4.0%</tr><tr><td>Hold at our average exposure<td>+11.6%<td>+6.4%<td>+0.3%</tr>
+<tr><td>Win rate<td>58% of 57 trades<td>46% of 24 trades<td>40% of 15 trades</tr><tr><td>Largest drawdown (limit 10%)<td>−3.5%<td>−2.6%<td>−3.0%</tr><tr><td>Months reaching the 2% target<td>0 of 87<td>0 of 29<td>0 of 30</tr></table>
 <h2>Design</h2>
-<p>Five factors score each day from −1 to +1: <b>trend</b> (six-month move), <b>fear</b> (India VIX against real volatility), <b>rupee</b> (a proxy for foreign money), <b>dip</b> (last week's move, reversed) and <b>curiosity</b>. The average is the conviction. The system buys at +0.20 or sells at −0.35, only if three of five agree, and trades at the next open. Selling needs more proof because shares tend to rise over time. Each trade risks 1%. Trading stops for the month at −3% and for good at −12%.</p>
-<p><b>Our own factor, curiosity,</b> measures how unusually many people are reading Wikipedia's pages on crashes and recessions. The idea: people look up what worries them before they act. Moat and others (2013) found a similar link for US shares.</p>
-<p><b>The seal.</b> Before opening 2024–2026 we fingerprinted the rules and data. The final test refuses to run if either changes, and logs each opening. One set of rules has seen those years.</p>
-<h2>Did each factor help?</h2>
-<p>Every factor changed size or sign between periods. Curiosity added 10.1 points in the design years and cost 1.8 in the sealed ones. Dip did the reverse: −9.1, then +4.1. That instability is the clearest sign that the design-year profit was not a dependable edge. Trend and fear helped in both, but by only about 1 point each in the sealed years.</p>
+<p>Five factors score each day from −100 to +100: <b>trend</b> (25%), <b>momentum</b> (20%), <b>volatility</b> (15%), <b>volume</b> (20%) and <b>overnight shock absorption</b> (20%). A combined score of +35 buys if trend and momentum agree and volatility is not extreme. A score of −35 sells what we hold. Trades happen at the next open, risk 0.5% of equity, stop at 2 × ATR (a normal day's range) and take profit at 3 × ATR. Losses of 1% in a day, 3% in a week or 10% overall stop trading.</p>
+<p><b>Our own factor</b> asks how buyers respond to overnight surprises. News lands while the market is shut, so the open is the surprise and the day is the answer. Repairing a lower open is a good sign; losing a higher one is not. It added 2.5 points in development and 1.3 in the final test.</p>
+<h2>What we learned from the data</h2>
+<p>This fund's recorded opening prices are often wrong: 160 days opened more than 4% from the last close. We compare each price with the index, correct opens, highs and lows that disagree by over 1%, and never change a close. Without corrections, the final test loses 2.2% instead of 1.5%.</p>
 <h2>Limits</h2>
-<ul><li>Stops cannot prevent overnight gaps. On 9 November 2016 a trade planned to lose 1% lost 2.9%.</li>
-<li>Prices are the NIFTY index, not real futures quotes. Carry is a flat 5% a year, costs a flat 0.05% each way, and the lot size is fixed at 65. At least one special Saturday session (1 February 2020) is missing from the source.</li>
-<li>Results are fragile: a tighter stop turns the design-year profit into a 4.3% loss.</li>
-<li>We tried five versions on the design years and kept the best, which flatters that result. All five are in the report.</li>
-<li>Wikipedia readers of these English pages are worldwide, not only Indian investors.</li></ul>
+<ul><li>Fifteen final trades are too few to prove skill either way.</li><li>We were not fully blind: an earlier system of ours had lost money on the NIFTY index over 2024–2026. We did not change these settings because of it.</li>
+<li>At least one price was corrected on 25% of days, so some simulated fills are estimates.</li><li>The 2% target does not fit 0.5% risk per trade: a win earns about 0.75%.</li><li>Momentum and volume overlap, so the five factors are not five independent opinions.</li></ul>
 <h2>What we left out, and why</h2>
-<ul><li><b>Machine learning:</b> 114 trades are too few to train on without memorising the past.</li>
-<li><b>Fixing the system after the final test:</b> the sealed years would no longer be unseen.</li>
-<li><b>Many shares, options, intraday data and live trading:</b> more to go wrong without making the test more honest.</li></ul>
+<ul><li><b>Machine learning:</b> too few trades to train on without memorising the past.</li><li><b>Short selling:</b> not possible overnight for a fund held for delivery.</li><li><b>Better-looking settings:</b> a wider target did better on validation, but picking the best of twelve is how backtests mislead.</li></ul>
 <h2>AI log</h2>
-<ul><li><b>Used for:</b> Claude Code proposed the design and wrote the code, tests, report and first draft of this page.</li>
-<li><b>Got wrong:</b> it first treated a surge in crash-reading as a reason to buy. The design years showed the opposite, so the factor was reversed. Its first test run also found no tests, because of a missing file; now 19 run.</li>
-<li><b>Changed:</b> its hand-picked weights became equal weights, because the evidence could not justify favourites.</li>
-<li><b>Rejected:</b> dropping the dip factor because it hurt in the design years, and any tuning after the final test.</li>
-<li><b>Caution:</b> the AI's training may include news from 2024–2026, and it saw the last two NIFTY closes while checking the data source. The seal cannot rule out that influence.</li></ul></html>
+<ul><li><b>Used for:</b> Claude Code wrote the code, tests, dashboard and first drafts of the documents, from our brief of factors, weights and limits.</li>
+<li><b>Got wrong:</b> its price cleaning skipped special weekend sessions, which created a stop that never happened. We found it because one day lost 1.5%, more than the rules should allow. The dashboard's Run backtest button also crashed until a test caught it.</li>
+<li><b>Changed:</b> the final-test lock first ignored the trading code. It now covers rules, code and data.</li><li><b>Rejected:</b> trading on raw prices, and any change after seeing the final test.</li></ul></html>

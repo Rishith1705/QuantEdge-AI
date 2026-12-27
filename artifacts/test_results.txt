@@ -1,0 +1,89 @@
+tests/test_backtesting.py::test_exit_fill[bar0-expected0] PASSED
+tests/test_backtesting.py::test_exit_fill[bar1-expected1] PASSED
+tests/test_backtesting.py::test_exit_fill[bar2-expected2] PASSED
+tests/test_backtesting.py::test_exit_fill[bar3-expected3] PASSED
+tests/test_backtesting.py::test_exit_fill[bar4-expected4] PASSED
+tests/test_backtesting.py::test_exit_fill[bar5-None] PASSED
+tests/test_backtesting.py::test_a_signal_trades_at_the_next_open PASSED
+tests/test_backtesting.py::test_target_and_stop_profit PASSED
+tests/test_backtesting.py::test_sell_closes_a_position_and_never_opens_a_short PASSED
+tests/test_backtesting.py::test_costs_by_hand PASSED
+tests/test_backtesting.py::test_costs_reduce_profit_and_are_all_counted PASSED
+tests/test_backtesting.py::test_daily_loss_blocks_the_next_entry PASSED
+tests/test_backtesting.py::test_trailing_stop_only_rises PASSED
+tests/test_backtesting.py::test_books_balance_on_a_long_run PASSED
+tests/test_backtesting.py::test_changing_the_future_does_not_change_the_past PASSED
+tests/test_backtesting.py::test_buy_and_hold_tracks_the_price PASSED
+tests/test_backtesting.py::test_ema_crossover_trades_and_stays_solvent PASSED
+tests/test_backtesting.py::test_monthly_returns_multiply_to_the_total PASSED
+tests/test_backtesting.py::test_splits_are_in_order_and_do_not_overlap PASSED
+tests/test_backtesting.py::test_fingerprint_notices_changes PASSED
+tests/test_data.py::test_bad_rows_are_removed_and_counted PASSED
+tests/test_data.py::test_double_split_is_undone PASSED
+tests/test_data.py::test_false_open_is_replaced_but_the_close_never_is PASSED
+tests/test_data.py::test_days_without_an_index_price_are_removed PASSED
+tests/test_data.py::test_unusable_uploads_give_a_clear_error[] PASSED
+tests/test_data.py::test_unusable_uploads_give_a_clear_error[date,open\n2020-01-01,5] PASSED
+tests/test_data.py::test_unusable_uploads_give_a_clear_error[a,b\n1,2] PASSED
+tests/test_data.py::test_unusable_uploads_give_a_clear_error[date,open,high,low,close,volume\n2020-01-01,1,1,1,1,1] PASSED
+tests/test_data.py::test_a_good_upload_loads PASSED
+tests/test_decisions.py::test_three_possible_decisions PASSED
+tests/test_decisions.py::test_thresholds_are_inclusive PASSED
+tests/test_decisions.py::test_score_is_the_weighted_sum PASSED
+tests/test_decisions.py::test_refusals_say_why[scores0-0.5-trend does not confirm] PASSED
+tests/test_decisions.py::test_refusals_say_why[scores1-0.5-momentum does not confirm] PASSED
+tests/test_decisions.py::test_refusals_say_why[scores2-0.99-volatility is excessive] PASSED
+tests/test_decisions.py::test_refusals_say_why[scores3-0.5-not enough history] PASSED
+tests/test_decisions.py::test_weights_are_rescaled_when_a_factor_is_removed PASSED
+tests/test_decisions.py::test_explanation_names_support_and_opposition PASSED
+tests/test_decisions.py::test_bad_settings_are_refused PASSED
+tests/test_factors.py::test_scores_stay_between_minus_100_and_100[trend] PASSED
+tests/test_factors.py::test_scores_stay_between_minus_100_and_100[momentum] PASSED
+tests/test_factors.py::test_scores_stay_between_minus_100_and_100[volatility] PASSED
+tests/test_factors.py::test_scores_stay_between_minus_100_and_100[volume] PASSED
+tests/test_factors.py::test_scores_stay_between_minus_100_and_100[osa] PASSED
+tests/test_factors.py::test_no_factor_sees_the_future[300] PASSED
+tests/test_factors.py::test_no_factor_sees_the_future[450] PASSED
+tests/test_factors.py::test_no_factor_sees_the_future[600] PASSED
+tests/test_factors.py::test_trend_and_momentum_follow_direction PASSED
+tests/test_factors.py::test_rsi_limits PASSED
+tests/test_factors.py::test_wild_markets_score_badly_for_volatility PASSED
+tests/test_factors.py::test_volume_on_rising_days_is_bullish PASSED
+tests/test_factors.py::test_osa_events PASSED
+tests/test_factors.py::test_osa_is_zero_without_gaps PASSED
+tests/test_risk.py::test_size_follows_the_formula PASSED
+tests/test_risk.py::test_exposure_and_cash_caps PASSED
+tests/test_risk.py::test_a_full_cash_order_can_pay_its_charges PASSED
+tests/test_risk.py::test_no_size_without_a_valid_stop PASSED
+tests/test_risk.py::test_drawdown PASSED
+tests/test_risk.py::test_daily_limit_blocks_entries_for_one_day_only PASSED
+tests/test_risk.py::test_weekly_limit_exits_and_clears_next_week PASSED
+tests/test_risk.py::test_overall_limit_is_permanent PASSED
+========================================================================================= 61 passed in 6.33s ==========================================================================================
+tests/test_dashboard.py::test_page_opens[overview-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[overview-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[signals-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[signals-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[factor_analysis-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[factor_analysis-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[backtest-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[backtest-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[risk_dashboard-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[risk_dashboard-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[analytics-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[analytics-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[data_explorer-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[data_explorer-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_page_opens[methodology-Final test (unseen)] PASSED
+tests/test_dashboard.py::test_page_opens[methodology-Development (2015 to mid-2024)] PASSED
+tests/test_dashboard.py::test_whole_app_starts PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[overview] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[signals] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[factor_analysis] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[backtest] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[risk_dashboard] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[analytics] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[data_explorer] PASSED
+tests/test_dashboard.py::test_pages_accept_an_upload[methodology] PASSED
+tests/test_dashboard.py::test_lab_runs_and_reports_bad_weights PASSED
+========================================================================================= 26 passed in 33.52s =========================================================================================
