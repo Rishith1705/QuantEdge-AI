@@ -15,7 +15,7 @@ GUIDE = """
 2. **Trading signals:** pick any day to see why the system said BUY, SELL or STAY OUT.
 3. **Five-factor analysis:** see the five scores behind a decision.
 4. **Backtesting:** change the rules and see what would have happened.
-5. **Company lookup:** try the same rules on an NSE company, such as TCS.
+5. **Company lookup:** try the same rules on an NSE company, such as TCS. **Five-factor analysis** can score a company too.
 
 Use **Period** in the sidebar to switch between the final test and the earlier years the rules were developed on.
 Hover over any **?** for a short explanation.

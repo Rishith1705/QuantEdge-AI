@@ -4,7 +4,15 @@
 
 QuantEdge scores an Indian index fund (NIFTYBEES, NSE) on five factors each day, decides to **BUY, SELL or STAY OUT**, and explains why. Built for the Dumroo Hackathon 2026, Problem 1. Historical simulation only: no broker connection and no real money.
 
-![Dashboard](docs/screenshots/1-dashboard.png)
+![Dashboard](docs/pages/1-dashboard.png)
+
+Search for any NSE company to see its past and score it on the same five factors:
+
+| Company lookup | Five-factor analysis |
+|---|---|
+| ![Company lookup showing TCS](docs/pages/9-company-lookup.png) | ![Five-factor scores for TCS](docs/pages/10-company-factors.png) |
+
+[See every page](docs/pages)
 
 ## The result
 
