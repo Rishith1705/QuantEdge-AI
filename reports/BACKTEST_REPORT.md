@@ -73,6 +73,16 @@ Versions of the rules that have seen the final test: **1**.
 | Months reaching target | 0 | 9 | 5 | 0 |
 | Months tested | 30 | 30 | 30 | 30 |
 
+## Could it be luck?
+
+The average trade as a share of equity, with a 95% range from picking the same trades at random 10,000 times. Better than zero does not mean better than buying and holding. Added after the final test was opened. It changes no rule.
+
+| Period | Closed trades | Average trade | 95% range | Reading |
+|---|---|---|---|---|
+| Training | 57 | +0.20% | +0.03% to +0.36% | Probably better than zero |
+| Validation | 24 | +0.07% | -0.20% to +0.33% | Could be luck |
+| Final test | 15 | -0.07% | -0.36% to +0.23% | Could be luck |
+
 ## Factor removal
 
 `Value of the factor` is the full system's return minus the return without it.

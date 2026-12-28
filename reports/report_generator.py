@@ -9,6 +9,7 @@ from backtesting.ablation import ablate
 from backtesting.backtest_engine import Result, rejected, run, trade_table
 from backtesting.benchmark import buy_and_hold, ema_crossover
 from backtesting.metrics import monthly_returns, summary
+from backtesting.uncertainty import average_trade_range, verdict
 from backtesting.walk_forward import by_year, is_locked, log_opening, sensitivity, split
 from config import SYMBOL, SYMBOL_NAME, Settings
 from data import data_loader
@@ -59,6 +60,18 @@ def compare(prices: pd.DataFrame, settings: Settings, window, ours: Result) -> d
             "Hold, same exposure": buy_and_hold(prices, settings, window, float(ours.exposure.mean()))}
 
 
+def luck_table(results: dict[str, Result]) -> pd.DataFrame:
+    """The average trade in each period, with the range that luck alone could explain."""
+    rows = {}
+    for name, result in results.items():
+        luck = average_trade_range(result)
+        low, high = luck["low"], luck["high"]
+        rows[name] = {"Closed trades": luck["trades"],
+                      "Average trade": "–" if pd.isna(luck["average"]) else f"{luck['average']:+.2%}",
+                      "95% range": "–" if pd.isna(low) else f"{low:+.2%} to {high:+.2%}", "Reading": verdict(luck)}
+    return pd.DataFrame(rows).T
+
+
 def build_report() -> str:
     settings, data = Settings(), data_loader.load()
     if not is_locked(settings, data.prices):
@@ -85,6 +98,9 @@ def build_report() -> str:
         text.append(f"## {name}: {window[0]:%d %b %Y} to {window[1]:%d %b %Y}\n\n"
                     + markdown(nice.rename(index=LABELS), "Measure") + "\n")
     short = ["total_return", "sharpe", "max_drawdown", "trades", "win_rate"]
+    text.append("## Could it be luck?\n\nThe average trade as a share of equity, with a 95% range from picking the same trades at random "
+                "10,000 times. Better than zero does not mean better than buying and holding. Added after the final test was "
+                "opened. It changes no rule.\n\n" + markdown(luck_table(results), "Period") + "\n")
     text.append("## Factor removal\n\n`Value of the factor` is the full system's return minus the return without it.\n")
     for name, window in {"Development": development, "Final test": windows["Final test"]}.items():
         text.append(f"### {name}\n\n" + markdown(pretty(ablate(signals, settings, window), short + ["helped"]), "System") + "\n")

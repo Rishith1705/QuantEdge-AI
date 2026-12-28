@@ -18,6 +18,11 @@ tests/test_backtesting.py::test_ema_crossover_trades_and_stays_solvent PASSED
 tests/test_backtesting.py::test_monthly_returns_multiply_to_the_total PASSED
 tests/test_backtesting.py::test_splits_are_in_order_and_do_not_overlap PASSED
 tests/test_backtesting.py::test_fingerprint_notices_changes PASSED
+tests/test_backtesting.py::test_luck_range_contains_the_average_and_repeats_exactly PASSED
+tests/test_backtesting.py::test_luck_reading[returns0-Probably better than zero] PASSED
+tests/test_backtesting.py::test_luck_reading[returns1-Probably worse than zero] PASSED
+tests/test_backtesting.py::test_luck_reading[returns2-Too few trades to measure] PASSED
+tests/test_backtesting.py::test_luck_reading[returns3-Too few trades to measure] PASSED
 tests/test_data.py::test_bad_rows_are_removed_and_counted PASSED
 tests/test_data.py::test_double_split_is_undone PASSED
 tests/test_data.py::test_false_open_is_replaced_but_the_close_never_is PASSED
@@ -104,5 +109,5 @@ tests/test_dashboard.py::test_factor_analysis_waits_for_a_choice PASSED
 tests/test_dashboard.py::test_company_lookup_picks_a_suggestion PASSED
 tests/test_dashboard.py::test_company_lookup_explains_a_short_history PASSED
 tests/test_dashboard.py::test_company_lookup_with_no_match PASSED
-============================= 70 passed in 9.23s ==============================
-============================= 36 passed in 56.60s =============================
+============================= 75 passed in 3.71s ==============================
+============================= 36 passed in 22.55s =============================

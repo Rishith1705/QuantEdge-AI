@@ -10,7 +10,7 @@ Start with `streamlit run app.py`, and load the page once before presenting.
 | 4 | Trading signals | 1 Dec 2026: a BUY with its reason, entry, stop-loss, take-profit and share count |
 | 5 | Trading signals | "Why were other trades rejected?" |
 | 6 | Backtesting | Run a backtest. The lab stops in July 2024, so nobody can tune on the final test |
-| 7 | Performance analytics | Buy and hold, and EMA crossover |
+| 7 | Performance analytics | Buy and hold, EMA crossover, and "Could it be luck?" |
 | 8 | Performance analytics | "What was each factor worth?" OSA helped in both periods, on few trades |
 | 9 | Risk management | Limits, the largest drawdown, and why the 2% target was never reached |
 | 10 | Company lookup | Type "tcs" and pick it from the suggestions. Show its history, our rules' trades, and the warning that this is not advice. Needs the internet |

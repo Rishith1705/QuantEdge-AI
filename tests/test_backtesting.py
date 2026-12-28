@@ -1,4 +1,5 @@
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -7,6 +8,7 @@ from backtesting.backtest_engine import run
 from backtesting.benchmark import buy_and_hold, ema_crossover
 from backtesting.execution import Bar, charges, exit_fill
 from backtesting.metrics import monthly_returns, summary
+from backtesting.uncertainty import average_trade_range, verdict
 from backtesting.walk_forward import fingerprint, split
 from config import BUY, OUT, SELL, Costs, Settings
 from engine.strategy import prepare
@@ -131,3 +133,21 @@ def test_fingerprint_notices_changes():
     prices, settings = random_market(), Settings()
     other = replace(settings, strategy=replace(settings.strategy, buy_at=30))
     assert fingerprint(settings, prices) != fingerprint(other, prices)
+
+
+def fake_trades(*returns: float) -> SimpleNamespace:
+    return SimpleNamespace(trades=[SimpleNamespace(pnl=r * 1000, equity_before=1000) for r in returns])
+
+
+def test_luck_range_contains_the_average_and_repeats_exactly():
+    mixed = fake_trades(*[0.01, -0.01] * 10)
+    luck = average_trade_range(mixed)
+    assert luck["low"] < luck["average"] < luck["high"] and luck == average_trade_range(mixed)
+    assert verdict(luck) == "Could be luck"
+
+
+@pytest.mark.parametrize("returns, reading", [
+    ([0.01, 0.02] * 10, "Probably better than zero"), ([-0.01, -0.02] * 10, "Probably worse than zero"),
+    ([0.01] * 4, "Too few trades to measure"), ([], "Too few trades to measure")])
+def test_luck_reading(returns, reading):
+    assert verdict(average_trade_range(fake_trades(*returns))) == reading

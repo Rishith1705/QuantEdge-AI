@@ -18,7 +18,7 @@
 <h2>What we learned from the data</h2>
 <p>This fund's recorded opening prices are often wrong: 160 days opened more than 4% from the last close. We compare each price with the index, correct opens, highs and lows that disagree by over 1%, and never change a close. Without corrections, the final test loses 2.2% instead of 1.5%.</p>
 <h2>Limits</h2>
-<ul><li>Fifteen final trades are too few to prove skill either way.</li><li>We were not fully blind: an earlier system of ours had lost money on the NIFTY index over 2024–2026. We did not change these settings because of it.</li>
+<ul><li>Fifteen final trades are too few to prove skill either way: the average trade was −0.07% of equity, with a 95% range from −0.36% to +0.23%.</li><li>We were not fully blind: an earlier system of ours had lost money on the NIFTY index over 2024–2026. We did not change these settings because of it.</li>
 <li>At least one price was corrected on 25% of days, so some simulated fills are estimates.</li><li>The 2% target does not fit 0.5% risk per trade: a win earns about 0.75%.</li><li>Momentum and volume overlap, so the five factors are not five independent opinions.</li></ul>
 <h2>What we left out, and why</h2>
 <ul><li><b>Machine learning:</b> too few trades to train on without memorising the past.</li><li><b>Short selling:</b> not possible overnight for a fund held for delivery.</li><li><b>Better-looking settings:</b> a wider target did better on validation, but picking the best of twelve is how backtests mislead.</li></ul>

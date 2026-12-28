@@ -10,7 +10,7 @@ from dashboard.backtest import MEASURES, trades_view
 from backtesting.backtest_engine import trade_table
 from dashboard.common import (BAD, BLUE, Context, ablation, cache_key, chart, comparison, drawdown_chart, equity_chart,
                               fragility, glossary, style)
-from reports.report_generator import pretty
+from reports.report_generator import luck_table, pretty
 from risk.drawdown import drawdown
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -74,6 +74,11 @@ def render(ctx: Context) -> None:
     st.subheader("Monthly returns (%)")
     chart(_heatmap(monthly_returns(ctx.result.equity, ctx.capital)), "months")
     _trade_charts(ctx)
+
+    st.subheader("Could it be luck?")
+    st.dataframe(luck_table({"This period": ctx.result}), width="stretch")
+    st.caption("We picked the same trades at random 10,000 times to see how much the average moves. If the range includes zero, "
+               "there are too few trades to tell skill from luck. Better than zero does not mean better than buying and holding.")
 
     st.subheader("What was each factor worth?")
     table = ablation(ctx, ctx.period, *key)

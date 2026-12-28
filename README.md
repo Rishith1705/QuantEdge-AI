@@ -24,7 +24,7 @@ Search for any NSE company to see its past and score it on the same five factors
 | QuantEdge's largest drawdown | −3.5% | −2.6% | −3.0% |
 | Buy and hold's largest drawdown | −36.3% | −14.5% | −15.2% |
 
-**We found no proven edge.** The system kept losses small, mostly by holding about 90% cash. Our original factor, Overnight Shock Absorption, improved the return in both the development period (+2.5 points) and the final test (+1.3), but the final test has only 15 trades.
+**We found no proven edge.** The system kept losses small, mostly by holding about 90% cash. Our original factor, Overnight Shock Absorption, improved the return in both the development period (+2.5 points) and the final test (+1.3), but the final test has only 15 trades. Its average trade was −0.07% of equity, with a 95% range from −0.36% to +0.23%, so the result could be luck either way.
 
 ## Why these five factors
 
